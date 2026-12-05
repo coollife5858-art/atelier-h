@@ -436,6 +436,7 @@ export type Database = {
       }
       admin_mark_delivered: { Args: { p_order_id: string }; Returns: undefined }
       admin_mark_preparing: { Args: { p_order_id: string }; Returns: undefined }
+      admin_revert_status: { Args: { p_order_id: string }; Returns: string }
       admin_ship_order: {
         Args: { p_courier: string; p_order_id: string; p_tracking: string }
         Returns: undefined

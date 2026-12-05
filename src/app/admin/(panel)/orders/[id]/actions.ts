@@ -18,7 +18,7 @@ export async function markPreparing(orderId: string): Promise<ActionResult> {
   return error ? { ok: false, message: adminErrorMessage(error.message) } : done("상품 준비 중으로 바꿨어요.");
 }
 
-export async function shipOrder(orderId: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
+export async function shipOrder(orderId: string, formData: FormData): Promise<ActionResult> {
   const supabase = await requireAdmin();
   const { error } = await supabase.rpc("admin_ship_order", {
     p_order_id: orderId,
@@ -34,11 +34,26 @@ export async function markDelivered(orderId: string): Promise<ActionResult> {
   return error ? { ok: false, message: adminErrorMessage(error.message) } : done("배송 완료로 바꿨어요.");
 }
 
+const PREVIOUS_LABEL: Record<string, string> = {
+  shipped: "배송 중",
+  preparing: "상품 준비 중",
+  paid: "결제 완료",
+};
+
+/** 잘못 누른 경우 한 단계 되돌리기 */
+export async function revertStatus(orderId: string): Promise<ActionResult> {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.rpc("admin_revert_status", { p_order_id: orderId });
+  return error
+    ? { ok: false, message: adminErrorMessage(error.message) }
+    : done(`${PREVIOUS_LABEL[data] ?? "이전 단계"}(으)로 되돌렸어요.`);
+}
+
 /**
  * 주문 취소: ① 토스에 환불 요청 → ② 성공하면 DB에서 취소 처리 + 재고 복구.
  * ②가 실패해도 다시 누르면 안전해요(이미 환불된 결제는 성공으로 처리).
  */
-export async function cancelOrder(orderId: string, _prev: ActionResult, formData: FormData): Promise<ActionResult> {
+export async function cancelOrder(orderId: string, formData: FormData): Promise<ActionResult> {
   const supabase = await requireAdmin();
   const reason = String(formData.get("reason") ?? "").trim();
   if (!reason) return { ok: false, message: "취소 사유를 적어 주세요. 손님에게 환불 사유로 전달돼요." };
