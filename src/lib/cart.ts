@@ -11,7 +11,7 @@ import { createPublicClient } from "@/lib/supabase/public";
  * → 손님이 쿠키를 조작해도 가격을 바꿀 수 없고, 품절도 바로 반영돼요.
  */
 
-const COOKIE_NAME = "cart";
+export const CART_COOKIE = "cart";
 const MAX_LINES = 30;
 
 export type CartLine = { variantId: string; quantity: number };
@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /** 쿠키 → 장바구니 줄 목록. 형식이 이상한 값은 조용히 버려요. */
 export async function readCartLines(): Promise<CartLine[]> {
-  const raw = (await cookies()).get(COOKIE_NAME)?.value;
+  const raw = (await cookies()).get(CART_COOKIE)?.value;
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -42,10 +42,10 @@ export async function writeCartLines(lines: CartLine[]) {
   const store = await cookies();
   const kept = lines.filter((l) => l.quantity > 0).slice(0, MAX_LINES);
   if (kept.length === 0) {
-    store.delete(COOKIE_NAME);
+    store.delete(CART_COOKIE);
     return;
   }
-  store.set(COOKIE_NAME, JSON.stringify(kept.map((l) => ({ v: l.variantId, q: l.quantity }))), {
+  store.set(CART_COOKIE, JSON.stringify(kept.map((l) => ({ v: l.variantId, q: l.quantity }))), {
     httpOnly: true, // 브라우저의 자바스크립트가 읽거나 바꿀 수 없어요
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

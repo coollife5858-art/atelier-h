@@ -41,6 +41,134 @@ export type Database = {
         }
         Relationships: []
       }
+      order_items: {
+        Row: {
+          id: number
+          line_total: number
+          option_label: string
+          order_id: string
+          product_name: string
+          quantity: number
+          unit_price: number
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          line_total: number
+          option_label?: string
+          order_id: string
+          product_name: string
+          quantity: number
+          unit_price: number
+          variant_id?: string | null
+        }
+        Update: {
+          id?: never
+          line_total?: number
+          option_label?: string
+          order_id?: string
+          product_name?: string
+          quantity?: number
+          unit_price?: number
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address1: string
+          address2: string
+          created_at: string
+          delivery_memo: string
+          id: string
+          order_name: string
+          order_number: string
+          orderer_email: string | null
+          orderer_name: string
+          orderer_phone: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_method: string | null
+          postcode: string
+          recipient_name: string
+          recipient_phone: string
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address1: string
+          address2?: string
+          created_at?: string
+          delivery_memo?: string
+          id?: string
+          order_name: string
+          order_number: string
+          orderer_email?: string | null
+          orderer_name: string
+          orderer_phone: string
+          paid_at?: string | null
+          payment_key?: string | null
+          payment_method?: string | null
+          postcode: string
+          recipient_name: string
+          recipient_phone: string
+          shipping_fee: number
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          address1?: string
+          address2?: string
+          created_at?: string
+          delivery_memo?: string
+          id?: string
+          order_name?: string
+          order_number?: string
+          orderer_email?: string | null
+          orderer_name?: string
+          orderer_phone?: string
+          paid_at?: string | null
+          payment_key?: string | null
+          payment_method?: string | null
+          postcode?: string
+          recipient_name?: string
+          recipient_phone?: string
+          shipping_fee?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal?: number
+          total?: number
+          tracking_number?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       product_images: {
         Row: {
           alt: string
@@ -287,9 +415,47 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_order: {
+        Args: { p_info: Json; p_items: Json }
+        Returns: {
+          order_id: string
+          order_name: string
+          order_number: string
+          total: number
+        }[]
+      }
+      fail_payment: {
+        Args: { p_order_id: string; p_token: string }
+        Returns: undefined
+      }
+      finish_payment: {
+        Args: {
+          p_method: string
+          p_order_id: string
+          p_payment_key: string
+          p_token: string
+        }
+        Returns: string
+      }
+      lookup_order: {
+        Args: { p_order_number: string; p_phone: string }
+        Returns: Json
+      }
+      start_payment: {
+        Args: { p_amount: number; p_order_id: string; p_token: string }
+        Returns: string
+      }
     }
     Enums: {
+      order_status:
+        | "pending_payment"
+        | "paying"
+        | "paid"
+        | "preparing"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+        | "payment_failed"
       product_status: "draft" | "active" | "hidden"
     }
     CompositeTypes: {
@@ -418,6 +584,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      order_status: [
+        "pending_payment",
+        "paying",
+        "paid",
+        "preparing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "payment_failed",
+      ],
       product_status: ["draft", "active", "hidden"],
     },
   },

@@ -124,10 +124,15 @@ async function CartView() {
           <span>결제 예정 금액</span>
           <span>{formatPrice(cart.total)}</span>
         </div>
-        {/* 주문·결제는 다음 단계에서 연결해요. */}
-        <Button className="w-full" size="lg" disabled>
-          주문하기 (준비 중)
-        </Button>
+        {needsCleanUp ? (
+          <Button className="w-full" size="lg" disabled>
+            장바구니를 먼저 정리해 주세요
+          </Button>
+        ) : (
+          <Button asChild className="w-full" size="lg">
+            <Link href="/checkout">주문하기</Link>
+          </Button>
+        )}
       </aside>
     </div>
   );
