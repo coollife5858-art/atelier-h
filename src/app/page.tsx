@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -10,8 +12,8 @@ export default function Home() {
       <p className="max-w-md text-muted-foreground">
         손끝에서 완성되는 일상의 소품. 곧 문을 엽니다.
       </p>
-      <Button size="lg" disabled>
-        쇼핑하기 (준비 중)
+      <Button size="lg" asChild>
+        <Link href="/products">쇼핑하기</Link>
       </Button>
     </main>
   );
