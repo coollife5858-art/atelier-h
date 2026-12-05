@@ -33,7 +33,9 @@ export async function confirmPayment(params: { paymentKey: string; orderId: stri
     : ({ ok: false, error: body as TossError } as const);
 }
 
-/** 결제 취소(환불) */
+/**
+ * 결제 취소(환불). 이미 취소된 결제면 성공으로 봐요(다시 눌러도 안전하게).
+ */
 export async function cancelPayment(paymentKey: string, cancelReason: string) {
   const res = await fetch(`${API}/${encodeURIComponent(paymentKey)}/cancel`, {
     method: "POST",
@@ -45,5 +47,8 @@ export async function cancelPayment(paymentKey: string, cancelReason: string) {
     body: JSON.stringify({ cancelReason }),
     cache: "no-store",
   });
-  return res.ok;
+  if (res.ok) return { ok: true } as const;
+  const error = (await res.json().catch(() => ({}))) as Partial<TossError>;
+  if (error.code === "ALREADY_CANCELED_PAYMENT") return { ok: true } as const;
+  return { ok: false, error: { code: error.code ?? "UNKNOWN", message: error.message ?? "환불 요청이 실패했어요." } } as const;
 }

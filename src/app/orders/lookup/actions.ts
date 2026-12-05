@@ -11,6 +11,7 @@ export type LookedUpOrder = {
   address: string;
   postcode: string;
   delivery_memo: string;
+  courier: string;
   tracking_number: string | null;
   payment_method: string | null;
   subtotal: number;

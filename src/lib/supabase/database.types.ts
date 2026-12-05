@@ -94,7 +94,11 @@ export type Database = {
         Row: {
           address1: string
           address2: string
+          cancel_reason: string
+          cancelled_at: string | null
+          courier: string
           created_at: string
+          delivered_at: string | null
           delivery_memo: string
           id: string
           order_name: string
@@ -108,6 +112,7 @@ export type Database = {
           postcode: string
           recipient_name: string
           recipient_phone: string
+          shipped_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -120,7 +125,11 @@ export type Database = {
         Insert: {
           address1: string
           address2?: string
+          cancel_reason?: string
+          cancelled_at?: string | null
+          courier?: string
           created_at?: string
+          delivered_at?: string | null
           delivery_memo?: string
           id?: string
           order_name: string
@@ -134,6 +143,7 @@ export type Database = {
           postcode: string
           recipient_name: string
           recipient_phone: string
+          shipped_at?: string | null
           shipping_fee: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -145,7 +155,11 @@ export type Database = {
         Update: {
           address1?: string
           address2?: string
+          cancel_reason?: string
+          cancelled_at?: string | null
+          courier?: string
           created_at?: string
+          delivered_at?: string | null
           delivery_memo?: string
           id?: string
           order_name?: string
@@ -159,6 +173,7 @@ export type Database = {
           postcode?: string
           recipient_name?: string
           recipient_phone?: string
+          shipped_at?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -415,6 +430,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_cancel_order: {
+        Args: { p_order_id: string; p_reason: string }
+        Returns: undefined
+      }
+      admin_mark_delivered: { Args: { p_order_id: string }; Returns: undefined }
+      admin_mark_preparing: { Args: { p_order_id: string }; Returns: undefined }
+      admin_ship_order: {
+        Args: { p_courier: string; p_order_id: string; p_tracking: string }
+        Returns: undefined
+      }
       create_order: {
         Args: { p_info: Json; p_items: Json }
         Returns: {
@@ -437,6 +462,7 @@ export type Database = {
         }
         Returns: string
       }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       lookup_order: {
         Args: { p_order_number: string; p_phone: string }
         Returns: Json

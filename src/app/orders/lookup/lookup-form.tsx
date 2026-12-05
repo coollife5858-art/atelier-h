@@ -4,18 +4,10 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/order-status";
 
 import { lookupOrder, type LookupState } from "./actions";
 
-const STATUS_LABEL: Record<string, string> = {
-  paying: "결제 확인 중",
-  paid: "결제 완료",
-  preparing: "상품 준비 중",
-  shipped: "배송 중",
-  delivered: "배송 완료",
-  cancelled: "주문 취소",
-  payment_failed: "결제 실패",
-};
 
 const inputClass =
   "w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-foreground";
@@ -42,7 +34,7 @@ export function LookupForm() {
         <section className="space-y-4 rounded-md bg-muted/60 p-5 text-sm">
           <div className="flex justify-between">
             <span className="font-mono">{order.order_number}</span>
-            <span className="font-medium">{STATUS_LABEL[order.status] ?? order.status}</span>
+            <span className="font-medium">{ORDER_STATUS_LABEL[order.status as OrderStatus] ?? order.status}</span>
           </div>
           <p className="text-muted-foreground">
             주문일 {new Date(order.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}
@@ -65,7 +57,7 @@ export function LookupForm() {
           <div className="space-y-1 border-t border-border pt-3">
             <p>받는 분: {order.recipient_name}</p>
             <p>({order.postcode}) {order.address}</p>
-            {order.tracking_number && <p>송장번호: {order.tracking_number}</p>}
+            {order.tracking_number && <p>송장: {order.courier} {order.tracking_number}</p>}
           </div>
         </section>
       )}
