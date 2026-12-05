@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 
+import { addToCart } from "@/app/cart/actions";
 import { Button } from "@/components/ui/button";
 import type { ProductDetail } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { MAX_QTY_PER_ITEM } from "@/lib/shop-config";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,6 +38,30 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
 
   const soldOut = variant ? variant.stock <= 0 : false;
 
+  const [quantity, setQuantity] = useState(1);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const maxQty = variant ? Math.min(variant.stock, MAX_QTY_PER_ITEM) : 1;
+
+  function choose(optionId: number, valueId: number) {
+    setSelected((s) => ({ ...s, [optionId]: valueId }));
+    setQuantity(1);
+    setMessage(null);
+  }
+
+  function handleAdd() {
+    if (!variant) return;
+    startTransition(async () => {
+      const result = await addToCart(variant.id, quantity);
+      setMessage(
+        result.ok
+          ? { ok: true, text: `장바구니에 담았어요. (이 옵션 ${result.quantityInCart}개)` }
+          : { ok: false, text: result.message },
+      );
+    });
+  }
+
   return (
     <div className="mt-8 space-y-6">
       <p className="text-2xl">{formatPrice(variant?.price ?? product.price)}</p>
@@ -50,7 +77,7 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
                 <button
                   key={value.id}
                   type="button"
-                  onClick={() => setSelected((s) => ({ ...s, [option.id]: value.id }))}
+                  onClick={() => choose(option.id, value.id)}
                   className={cn(
                     "rounded-md border px-4 py-2 text-sm transition-colors",
                     active
@@ -77,10 +104,52 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
               : ""}
       </p>
 
-      {/* 장바구니는 다음 단계에서 연결해요. */}
-      <Button size="lg" className="w-full" disabled>
-        {soldOut ? "품절" : "장바구니 담기 (준비 중)"}
+      {variant && !soldOut && (
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground">수량</span>
+          <div className="flex items-center rounded-md border border-border">
+            <button
+              type="button"
+              aria-label="수량 줄이기"
+              className="h-9 w-9 disabled:opacity-30"
+              disabled={quantity <= 1}
+              onClick={() => setQuantity((q) => q - 1)}
+            >
+              −
+            </button>
+            <span className="w-8 text-center text-sm">{quantity}</span>
+            <button
+              type="button"
+              aria-label="수량 늘리기"
+              className="h-9 w-9 disabled:opacity-30"
+              disabled={quantity >= maxQty}
+              onClick={() => setQuantity((q) => q + 1)}
+            >
+              +
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={!variant || soldOut || pending}
+        onClick={handleAdd}
+      >
+        {soldOut ? "품절" : pending ? "담는 중…" : "장바구니 담기"}
       </Button>
+
+      {message && (
+        <p className={cn("text-sm", message.ok ? "text-foreground" : "text-red-700")}>
+          {message.text}{" "}
+          {message.ok && (
+            <Link href="/cart" className="underline underline-offset-4">
+              장바구니 보기
+            </Link>
+          )}
+        </p>
+      )}
     </div>
   );
 }
