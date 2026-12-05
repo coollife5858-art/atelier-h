@@ -11,7 +11,10 @@ export const metadata: Metadata = { title: "전체 상품" };
 export default function ProductsPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-12">
-      <h1 className="mb-8 font-serif text-3xl">전체 상품</h1>
+      <div className="mb-12">
+        <h1 className="font-serif text-5xl italic">All products</h1>
+        <p className="mt-2 text-sm text-muted-foreground">전체 상품</p>
+      </div>
       {/* 제목은 바로 보이고, 상품 목록은 DB에서 읽어 오는 동안 빈 카드가 보여요. */}
       <Suspense fallback={<ProductGridSkeleton />}>
         <ProductGrid />
@@ -28,20 +31,20 @@ async function ProductGrid() {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
       {products.map((p) => (
         <li key={p.id}>
           <Link href={`/products/${p.slug}`} className="group block">
             <ProductImage
               image={p.image}
               name={p.name}
-              className="transition-opacity group-hover:opacity-80"
+              className="transition duration-500 group-hover:opacity-85"
             />
-            <p className="mt-3 text-xs text-muted-foreground">{p.category?.name}</p>
-            <p className="mt-1">{p.name}</p>
-            <p className="mt-1 text-sm">
-              {p.soldOut ? <span className="text-muted-foreground">품절</span> : formatPrice(p.price)}
-            </p>
+            <p className="mt-3 text-xs tracking-wide text-muted-foreground">{p.category?.name}</p>
+            <div className="mt-1 flex items-baseline justify-between gap-3 text-sm">
+              <span>{p.name}</span>
+              <span className="shrink-0 text-muted-foreground">{p.soldOut ? "품절" : formatPrice(p.price)}</span>
+            </div>
           </Link>
         </li>
       ))}
