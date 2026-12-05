@@ -6,18 +6,25 @@ import { requireAdmin } from "@/lib/admin";
 import { formatPrice } from "@/lib/format";
 
 import { ProductForm, VariantForm } from "./forms";
+import { STATUS_LABEL, variantLabel } from "./product-input";
 
 export const metadata: Metadata = { title: "상품·재고" };
-
-const STATUS_LABEL: Record<string, string> = { active: "판매 중", hidden: "숨김", draft: "준비 중" };
 
 export default function ProductsAdminPage() {
   return (
     <main>
-      <h1 className="mb-2 font-serif text-3xl">상품·재고</h1>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-serif text-3xl">상품·재고</h1>
+        <Link
+          href="/admin/products/new"
+          className="rounded-md bg-foreground px-4 py-2 text-sm text-background hover:opacity-90"
+        >
+          + 새 상품 등록
+        </Link>
+      </div>
       <p className="mb-6 text-sm text-muted-foreground">
         가격·판매 상태·재고를 바꾸면 바로 쇼핑몰에 반영돼요. &quot;숨김&quot;과 &quot;준비 중&quot; 상품은 손님에게 보이지 않아요.
-        새 상품 등록과 사진 올리기는 다음 단계에서 만들어요.
+        이름·설명·사진은 &quot;수정·사진&quot;에서 바꿔요.
       </p>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-md bg-muted" />}>
         <ProductList />
@@ -32,6 +39,7 @@ async function ProductList() {
     .from("products")
     .select(
       `id, slug, name, price, status,
+       images:product_images(url, sort_order),
        variants:product_variants(id, sku, stock, is_active, price_adjustment, created_at,
          links:variant_option_values(value:product_option_values(value, sort_order, option:product_options(sort_order))))`,
     )
@@ -44,20 +52,25 @@ async function ProductList() {
         const variants = [...p.variants]
           .map((v) => ({
             ...v,
-            label: v.links
-              .map((l) => l.value)
-              .filter((x): x is NonNullable<typeof x> => !!x)
-              .sort((a, b) => (a.option?.sort_order ?? 0) - (b.option?.sort_order ?? 0))
-              .map((x) => x.value)
-              .join(" / "),
+            label: variantLabel(v.links),
           }))
           .sort((a, b) => a.label.localeCompare(b.label, "ko") || a.created_at.localeCompare(b.created_at));
         const total = variants.reduce((n, v) => n + (v.is_active ? v.stock : 0), 0);
+        const cover = [...p.images].sort((a, b) => a.sort_order - b.sort_order)[0];
         return (
           <section key={p.id} className="rounded-md border border-border bg-background p-5">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <div className="flex flex-wrap items-baseline gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex size-12 items-center justify-center overflow-hidden rounded bg-muted font-serif text-muted-foreground/60">
+                  {cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={cover.url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    p.name.slice(0, 1)
+                  )}
+                </div>
                 <h2 className="text-lg font-medium">{p.name}</h2>
+                <Link href={`/admin/products/${p.id}`} className="text-xs underline">수정·사진</Link>
                 <span className="text-xs text-muted-foreground">{STATUS_LABEL[p.status]}</span>
                 {p.status === "active" && (
                   <Link href={`/products/${p.slug}`} className="text-xs text-muted-foreground underline">쇼핑몰에서 보기</Link>

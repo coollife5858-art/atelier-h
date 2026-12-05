@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { ProductImage } from "@/components/product-image";
 import { getProduct, getProductName } from "@/lib/catalog";
 
+import { ProductGallery } from "./product-gallery";
 import { VariantPicker } from "./variant-picker";
 
 export async function generateMetadata(
@@ -32,7 +32,7 @@ async function ProductView({ slug }: { slug: Promise<string> }) {
   return (
     <>
       <div className="grid gap-10 md:grid-cols-2">
-        <ProductImage image={product.images[0] ?? null} name={product.name} />
+        <ProductGallery images={product.images.map(({ url, alt }) => ({ url, alt }))} name={product.name} />
 
         <div>
           <p className="text-sm text-muted-foreground">{product.category?.name}</p>

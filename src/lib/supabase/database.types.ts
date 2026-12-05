@@ -434,11 +434,16 @@ export type Database = {
         Args: { p_order_id: string; p_reason: string }
         Returns: undefined
       }
+      admin_create_product: { Args: { p: Json }; Returns: string }
       admin_mark_delivered: { Args: { p_order_id: string }; Returns: undefined }
       admin_mark_preparing: { Args: { p_order_id: string }; Returns: undefined }
       admin_revert_status: { Args: { p_order_id: string }; Returns: string }
       admin_ship_order: {
         Args: { p_courier: string; p_order_id: string; p_tracking: string }
+        Returns: undefined
+      }
+      admin_update_product: {
+        Args: { p: Json; p_product_id: string }
         Returns: undefined
       }
       create_order: {

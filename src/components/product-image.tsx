@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * 상품 사진. 아직 사진이 없으면 이름 첫 글자를 넣은 빈 칸을 보여줘요.
- * (사진 업로드는 관리자 기능을 만들 때 붙여요.)
+ * (사진은 관리자 화면 → 상품·재고 → 수정·사진에서 올려요.)
  */
 export function ProductImage({
   image,
