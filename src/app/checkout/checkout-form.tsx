@@ -116,9 +116,14 @@ export function CheckoutForm({ total, clientKey }: { total: number; clientKey: s
           failUrl: `${window.location.origin}/checkout/fail`,
         });
       } catch (e) {
-        // 손님이 결제창을 닫은 경우 등
-        const msg = e instanceof Error ? e.message : null;
-        setMessage(msg ?? "결제가 진행되지 않았어요.");
+        // 손님이 결제창을 닫은 경우 등. 돈도 재고도 그대로예요.
+        const code = (e as { code?: string } | null)?.code;
+        if (code === "USER_CANCEL" || code === "PAY_PROCESS_CANCELED") {
+          setMessage("결제를 취소하셨어요. 결제된 금액은 없고 장바구니도 그대로예요. 준비되면 다시 눌러 주세요.");
+        } else {
+          const msg = e instanceof Error ? e.message : null;
+          setMessage(msg ? `결제가 진행되지 않았어요. (${msg})` : "결제가 진행되지 않았어요.");
+        }
       }
     });
   }
