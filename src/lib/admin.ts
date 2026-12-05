@@ -1,5 +1,7 @@
 import "server-only";
 
+import { redirect } from "next/navigation";
+
 import { createClient } from "@/lib/supabase/server";
 
 export type AdminState =
@@ -18,13 +20,13 @@ export async function getAdminState(): Promise<AdminState> {
 }
 
 /**
- * 서버 액션에서 써요. 관리자가 아니면 오류를 내요.
+ * 관리자 화면의 데이터 읽기와 서버 액션에서 써요. 관리자가 아니면 로그인 화면으로 보내요.
  * (DB 권한으로도 막혀 있지만, 서버에서 한 번 더 확인해요.)
  */
 export async function requireAdmin() {
   const supabase = await createClient();
   const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) throw new Error("관리자만 할 수 있어요.");
+  if (!isAdmin) redirect("/admin/login");
   return supabase;
 }
 
